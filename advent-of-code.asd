@@ -123,4 +123,8 @@
                  (:file "day09")
                  (:file "day10")
                  (:file "day11")
-                 (:file "day12")))))
+                 (:file "day12")))
+               ;; AoC 2026
+               (:module "2026"
+                :components
+                ((:file "day01")))))
