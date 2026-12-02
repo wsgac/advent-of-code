@@ -502,6 +502,12 @@
 
 (apply-local-nicknames '#:advent-of-code-2026.day01)
 
+(defpackage #:advent-of-code-2026.day02
+  (:nicknames #:aoc2026.day02)
+  (:use #:cl #:util))
+
+(apply-local-nicknames '#:advent-of-code-2026.day02)
+
 (defpackage #:sudoku
   ;; (:nicknames #:aoc2022.day10)
   (:use #:cl #:util))

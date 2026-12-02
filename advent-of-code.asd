@@ -127,4 +127,5 @@
                ;; AoC 2026
                (:module "2026"
                 :components
-                ((:file "day01")))))
+                ((:file "day01")
+                 (:file "day02")))))
