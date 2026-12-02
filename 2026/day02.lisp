@@ -30,11 +30,25 @@ by a given color."
 (defun next-index-with-rem (current-position target-remainder)
   "Given CURRENT-POSITION, figure out the next index resulting in a
 remainder of TARGET-REMAINDER."
-  ;; TODO: Figure this out arithmetically!
+  (let ((current-rem (rem current-position 6)))
+    (+ current-position (if (< current-rem target-remainder)
+                            (- target-remainder current-rem)
+                            (- target-remainder -6 current-rem))))
+  #+(or)
   (loop
     :for pos :from (1+ current-position)
     :until (= (rem pos 6) target-remainder)
-    :finally (return pos)))
+    :finally (return pos))
+  )
+
+#+(or)
+(loop
+  :for pos :from 0 :to 5
+  :collect (loop
+             :for target :from 0 :to 5
+             :collect (next-index-with-rem pos target)))
+;; => ((6 1 2 3 4 5) (6 7 2 3 4 5) (6 7 8 3 4 5) (6 7 8 9 4 5) (6 7 8 9 10 5)
+;;  (6 7 8 9 10 11))
 
 (defun problem1 (&key (input *input-part-1-test*))
   (loop
