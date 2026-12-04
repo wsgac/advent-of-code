@@ -62,17 +62,27 @@ collision. That defaults to a newest value selector."
 #+(or)
 (merge-plists '((:a 1 :b 2) (:b 20 :c 30)) :value-selector #'+)
 
-(defun list->groups (list n)
-  "Divide `list` into groups of (at most) `n` elements."
+(defun pad-list (list n pad)
+  (let ((len (length list)))
+    (if (= len n)
+        list
+        (append list (make-list (- n len) :initial-element pad)))))
+
+(defun list->groups (list n &key pad padding-value)
+  "Divide `LIST' into groups of (at most) `N' elements. When `PAD' is
+non-NIL, pad the last group with `PADDING-VALUE'."
   (loop
-    :for i :from 0
+    :for i :from 1
     :with group := nil
     :for el :in list
     :do (push el group)
-    :when (and (plusp i) (zerop (mod (1+ i) n)))
+    :when (and (plusp i) (zerop (mod i n)))
       :collect (nreverse group) :into groups
       :and :do (setf group nil)
-    :finally (return (append groups (when group (list group))))))
+    :finally (return (append groups
+                             (when group
+                               (list (if pad (pad-list (nreverse group) n padding-value)
+                                         (nreverse group))))))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Strings & Characters ;;
@@ -383,25 +393,20 @@ coordinates in the form (row, column). Otherwise, return NIL."
       :when (< row (1- (array-dimension arr 0)))
         :do (terpri s))))
 
-(defun ensure-rectangular (char-list &key (pad #\space))
-  (let* ((row-lengths (mapcar #'length char-list))
-         (max-length (apply #'max row-lengths)))
-    (loop
-      :for row :in char-list
-      :for len :in row-lengths
-      :if (< len max-length)
-        :collect (append row (make-list (- max-length len) :initial-element pad))
-      :else
-        :collect row)))
-
 (defun parse-string-into-array (data &key adjustable)
   "Parse DATA string into a 2-dimensional array."
-  (let ((char-list (mapcar (alexandria:rcurry #'coerce 'list)
-                                        ; (lambda (line) (coerce line 'list))
-			   (split-lines data))))
-    (make-array (list (length char-list) (length (first char-list)))
-		:adjustable adjustable
-		:initial-contents (ensure-rectangular char-list :pad #\space))))
+  (let* ((lines (split-lines data))
+         (arr (make-array (list (length lines) (apply #'max (mapcar #'length lines)))
+		          :adjustable adjustable
+                          :initial-element #\space)))
+    (loop
+      :for r :from 0
+      :for line :in lines
+      :do (loop
+            :for c :from 0
+            :for ch :across line
+            :do (setf (aref arr r c) ch))
+      :finally (return arr))))
 
 (defun %array-loop (array dim indices item body)
   `(loop
