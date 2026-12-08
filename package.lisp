@@ -538,6 +538,12 @@
 
 (apply-local-nicknames '#:advent-of-code-2026.day07)
 
+(defpackage #:advent-of-code-2026.day08
+  (:nicknames #:aoc2026.day08)
+  (:use #:cl #:util))
+
+(apply-local-nicknames '#:advent-of-code-2026.day08)
+
 (defpackage #:sudoku
   ;; (:nicknames #:aoc2022.day10)
   (:use #:cl #:util))
